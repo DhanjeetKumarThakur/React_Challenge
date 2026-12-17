@@ -208,5 +208,67 @@ function App() {
 ```
 What happens here?
 
-Whatever you write between the opening and closing Card tags becomes the children prop.
+Whatever you write between the opening and closing `Card` tags becomes the `children` prop.
+
+Conceptually:
+```html
+<Card>
+    <h2>Rahul</h2>
+    <p>Software Developer</p>
+</Card>
+```
+Is similar to passing a React element through:
+```js
+<Card children={
+    <>
+        <h2>Rahul</h2>
+        <p>Software Developer</p>
+    </>
+} />
+```
+You don't normally need to write it this way, but it helps understand what's happening.
+
+Remember: `children` allows components to accept flexible content instead of hardcoding everything inside them.
+
+Let's implement a simplified version.
+
+```js
+function Navbar() {
+    return <h1>Employee Management</h1>;
+}
+
+function EmployeeCard({ name, role }) {
+    return (
+        <div>
+            <h3>{name}</h3>
+            <p>{role}</p>
+        </div>
+    );
+}
+
+function Dashboard() {
+    return (
+        <div>
+            <EmployeeCard name="Rahul" role="Developer" />
+            <EmployeeCard name="Priya" role="Tester" />
+        </div>
+    );
+}
+
+function Footer() {
+    return <p>Copyright 2026</p>;
+}
+
+function App() {
+    return (
+        <>
+            <Navbar />
+            <Dashboard />
+            <Footer />
+        </>
+    );
+}
+
+export default App;
+```
 
