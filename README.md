@@ -1,6 +1,12 @@
 # React_Challenge
 This repo is to learn react by taking up challenges each day, at the end we will create a project.
 
+## Table of Content 
+- [What is React](#what-is-react-)
+- [What is JSX](#what-is-jsx-)
+- [What is Component](#what-is-component-)
+- [What is Props](#what-is-props-)
+
 ## Day 1 - Learning
 
 ### What is React ?
