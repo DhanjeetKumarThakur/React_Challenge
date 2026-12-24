@@ -6,6 +6,11 @@ This repo is to learn react by taking up challenges each day, at the end we will
 - [What is JSX](#what-is-jsx-)
 - [What is Component](#what-is-component-)
 - [What is Props](#what-is-props-)
+- [What is State](#what-is-state-in-react-)
+- [useState Hook](#day-3---react-state-management-and-usestate)
+- [Question](#quick-question)
+
+
 
 ## Day 1 - Learning
 
@@ -71,7 +76,7 @@ Refer [Day 1 Assignment Notes](/day1-basic/README.md)
 
 --- 
 
-## Day 2 
+## Day 2 - Props
 
 ### What is Props ?
 Props stands for Properties. Props allow us to pass data from a parent component to a child component. Think of a Java method that accepts parameters.
@@ -88,7 +93,7 @@ Every time  you call the method you can pass different value.
 React Props follow the similar idea 
 
 Let's implement
-```React.js
+```js
 export default function Employee(props) {
     return (
         <div>
@@ -100,7 +105,7 @@ export default function Employee(props) {
 }
 ```
 Now while using the component we can pass the different values from parent to child 
-```React.js
+```js
 function App() {
     return (
         <>
@@ -111,7 +116,7 @@ function App() {
     );
 }
 ```
-Here `App` component --> is Parent Component
+Here `App` component --> is Parent Component.
      `Employee` component ---> is Child component because we are using it inside `App`, `App` is parent and `Employee` is Child.
 
 The `Employee` component receives the information through `props`.
@@ -277,4 +282,341 @@ function App() {
 
 export default App;
 ```
+
+---
+## Day 3 - React State Management and useState
+### What is State in React ?
+__State is data managed by a component that can change over time. When state changes, React re-renders the component to reflect the updated data.__
+
+Let's take a small example to understand it. 
+
+Imagine you're building an employee dashboard. It displays:
+- Employee name
+- Employee designation
+- Current project status
+- Number of pending tasks
+Some information remains constant, while other information changes.
+
+For example
+
+| Information                   | Changes?     |
+|-------------------------------|--------------|
+| Employee name                 | Usually no   |
+| Designation                   | Occasionally |
+| Project status                | Yes          |
+| Pending task count            | Yes          |
+
+
+React needs a way to manage information that can change over time. That's where State comes in.
+
+#### Props vs State
+| Props                     | State                 |
+|---------------------------|-----------------------|
+|Passed from parent to child| Managed inside a component|
+|Read-only for the receiving component| Updated using a state setter|
+|Used to share data between components| Used to manage changing data |
+|Parent controls the value| Component manages its own state|
+
+### Introduction to useState 
+React provides a built-in Hook called useState to manage state in functional components.
+
+Syntax:
+```javascript
+const [state, setState] = useState(initialValue);
+```
+Let's understand each part:
+- useState – React Hook used to create state.
+- state – Current state value.
+- setState – Function used to update the state.
+- initialValue – Initial value of the state.
+
+```javascript
+import { useState } from 'react';
+
+function Counter() {
+    const [count, setCount] = useState(0);
+
+    return (
+        <>
+            <h2>Count: {count}</h2>
+            <button onClick={() => setCount(count + 1)}>
+                Increase
+            </button>
+        </>
+    );
+}
+
+export default Counter;
+```
+What's happening here?
+1. Initially, `count` is `0`.
+2. React renders the component and displays `Count: 0`.
+3. You click the Increase button.
+4. `setCount(count + 1)` requests a state update.
+5. React renders the component again with the updated count.
+6. The UI now displays `Count: 1`.
+
+__One thing to remember__: calling a state setter does not immediately change the state variable in the currently executing code.
+
+```javascript
+const [count, setCount] = useState(0);
+
+const increaseCount = () => {
+    setCount(count + 1);
+
+    console.log(count);
+};
+```
+You might expect the console to print `1`, but it prints `0` during that execution.
+
+Why?
+
+Because the `count` variable belongs to the current render. The setter schedules an update, and React provides the updated value during the next render.
+
+This is why we say state updates are scheduled rather than immediately changing the current render's state snapshot.
+
+__Important rule: Never mutate State directly__
+
+consider this example
+```javascript
+const [user, setUser] = useState({
+    name: "Rahul",
+    role: "Developer"
+});
+
+// Incorrect approach
+user.role = "Manager";
+```
+What's wrong here?
+
+You're modifying the existing object directly instead of asking React to update the state.
+
+Correct approach:
+```javascript
+setUser({
+    ...user,
+    role: "Manager"
+});
+```
+The spread operator (...) creates a new object with the existing properties, and we override role.
+
+The same principle applies to arrays.
+```javascript
+const [skills, setSkills] = useState(["Java", "Spring Boot"]);
+
+// Correct way to add a skill
+setSkills([...skills, "React"]);
+```
+__Remember:__ Treat state objects and arrays as immutable. Create new objects or arrays when updating them.
+
+## Day 4 - Event Handling and Conditional Rendering. 
+### What is Event Handling?
+An event is an action that occurs because of user interaction or browser activity.
+
+Some common examples:
+|Event	        |When it occurs             |
+|---------------|---------------------------|
+|onClick	    | User clicks an element    |
+|onChange	    | Input value changes       |
+onSubmit	    | Form is submitted         |
+|onMouseEnter   | Mouse enters an element   |
+|onKeyDown	    | User presses a key        |
+
+React allows us to listen to these events using event handler props.
+
+For example
+```javascript
+function App() {
+
+    const handleClick = () => {
+        console.log("Button clicked!");
+    };
+
+    return (
+        <button onClick={handleClick}>
+            Click Me
+        </button>
+    );
+}
+```
+Notice something important:
+```javascript
+onClick={handleClick}     // Correct
+onClick={handleClick()}   // Usually incorrect
+```
+Why?
+- handleClick passes the function reference to React.
+- handleClick() executes the function immediately during rendering and passes its return value.
+
+We generally want React to execute the handler when the user clicks, not while the component renders.
+
+__Event Handling with State__
+
+Let's combine what we learned on Day 3
+```javascript
+import { useState } from 'react';
+
+function Counter() {
+
+    const [count, setCount] = useState(0);
+
+    const handleIncrement = () => {
+        setCount(count + 1);
+    };
+
+    return (
+        <>
+            <h2>Count: {count}</h2>
+
+            <button onClick={handleIncrement}>
+                Increase
+            </button>
+        </>
+    );
+}
+```
+The flow is:
+1. User clicks the button.
+2. React invokes handleIncrement.
+3. setCount requests a state update.
+4. React renders the component with the new value.
+5. Updated count appears on the screen.
+
+A useful improvement: Functional state updates
+
+When the next state depends on the previous state, use the updater function:
+```javascript
+setCount(previousCount => previousCount + 1);
+```
+Why?
+
+Because React may batch multiple state updates. The updater function calculates the next value from the latest queued state.
+
+For example:
+```javascript
+const handleIncrement = () => {
+    setCount(previousCount => previousCount + 1);
+    setCount(previousCount => previousCount + 1);
+    setCount(previousCount => previousCount + 1);
+};
+```
+One click increases the counter by 3.
+
+__Passing Arguments to Event Handlers__
+```javascript
+function Employee() {
+
+    const handleGreeting = (name) => {
+        alert(`Hello ${name}`);
+    };
+
+    return (
+        <button onClick={() => handleGreeting("Rahul")}>
+            Greet Employee
+        </button>
+    );
+}
+```
+Here, we use an arrow function to pass the argument when the event occurs.
+
+Remember:
+```javascript
+onClick={() => handleGreeting("Rahul")}
+```
+The arrow function is executed on click, and then it calls `handleGreeting`.
+
+#### Understanding the Event Object
+React event handlers can receive an event object containing information about the event.
+```javascript
+function App() {
+
+    const handleClick = (event) => {
+        console.log(event);
+        console.log(event.target);
+    };
+
+    return (
+        <button onClick={handleClick}>
+            Click Me
+        </button>
+    );
+}
+```
+Here:
+- event contains information about the event.
+- event.target identifies the element that triggered the event.
+
+#### What is Conditional Rendering?
+__Conditional Rendering means displaying different UI elements based on a condition.__
+
+React supports normal JavaScript conditional logic inside components.
+
+__A. Using the ternary operator (? :)__
+
+Use this when you want to display one of two possible outputs.
+```javascript
+function EmployeeStatus() {
+
+    const isActive = true;
+
+    return (
+        <h2>
+            {isActive ? "Employee Active" : "Employee Inactive"}
+        </h2>
+    );
+}
+```
+If isActive is true, React displays Employee Active. Otherwise, it displays Employee Inactive.
+
+__B. Using logical AND (&&)__
+
+Use this when you want to display something only if a condition is true.
+```javascript
+function Employee() {
+
+    const isAdmin = true;
+
+    return (
+        <>
+            <h2>Employee Dashboard</h2>
+
+            {isAdmin && <button>Delete Employee</button>}
+        </>
+    );
+}
+```
+If `isAdmin` is `true`, the button is displayed. If `false`, nothing is displayed.
+
+__Important JavaScript detail:__ Be careful with numeric conditions.
+```javascript
+{count && <p>Tasks completed!</p>}
+```
+If count is 0, React can render the number 0 rather than rendering nothing.
+
+A safer version
+
+```javascript
+{count > 0 && <p>Tasks completed!</p>}
+```
+
+#### Quick Question
+Suppose you write
+```javascript
+const [count, setCount] = useState(0);
+
+const handleClick = () => {
+    setCount(count + 1);
+    setCount(count + 1);
+    setCount(count + 1);
+};
+```
+__After one click, what will the count become: 1 or 3? Why?__
+
+__My Answer :__ 
+
+> The answer to the above question is 1 and the reason is
+>> - When the next state depends on the previous state then we should use updater function so that updater function calculate the next value from the previous state value.
+
+__A polished explanation :__
+> When multiple state updates are performed using the current state variable, they access the same state snapshot. However, when we use functional updater functions, React calculates each update using the latest pending state. Therefore, when the next state depends on the previous state, we should prefer functional updates.
 
