@@ -2,12 +2,13 @@
 This repo is to learn react by taking up challenges each day, at the end we will create a project.
 
 ## Table of Content 
-- [What is React](#what-is-react-)
-- [What is JSX](#what-is-jsx-)
-- [What is Component](#what-is-component-)
-- [What is Props](#what-is-props-)
-- [What is State](#what-is-state-in-react-)
-- [useState Hook](#day-3---react-state-management-and-usestate)
+- [Day 1 - What is React](#what-is-react-)
+- [Day 1 - What is JSX](#what-is-jsx-)
+- [Day 1 - What is Component](#what-is-component-)
+- [Day 2 - What is Props](#what-is-props-)
+- [Day 3 - What is State](#what-is-state-in-react-)
+- [Day 3 - useState Hook](#day-3---react-state-management-and-usestate)
+- [Day 4 - Event Handling and Conditional Rendering](#day-4---event-handling-and-conditional-rendering) 
 - [Question](#quick-question)
 
 
@@ -409,7 +410,7 @@ setSkills([...skills, "React"]);
 ```
 __Remember:__ Treat state objects and arrays as immutable. Create new objects or arrays when updating them.
 
-## Day 4 - Event Handling and Conditional Rendering. 
+## Day 4 - Event Handling and Conditional Rendering
 ### What is Event Handling?
 An event is an action that occurs because of user interaction or browser activity.
 
