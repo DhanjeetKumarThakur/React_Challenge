@@ -9,8 +9,9 @@ This repo is to learn react by taking up challenges each day, at the end we will
 - [Day 3 - What is State](#what-is-state-in-react-)
 - [Day 3 - useState Hook](#day-3---react-state-management-and-usestate)
 - [Day 4 - Event Handling and Conditional Rendering](#day-4---event-handling-and-conditional-rendering) 
-- [Question](#quick-question)
-
+- [Day 4 - Question](#quick-question)
+- [Day 5 - Rendering Lists and Keys in React](#day-5---rendering-lists-and-keys-in-react)
+- [Day 6 - Forms and Controlled Inputs in React](#day-6---forms-and-controlled-inputs-in-react)
 
 
 ## Day 1 - Learning
@@ -410,6 +411,8 @@ setSkills([...skills, "React"]);
 ```
 __Remember:__ Treat state objects and arrays as immutable. Create new objects or arrays when updating them.
 
+---
+
 ## Day 4 - Event Handling and Conditional Rendering
 ### What is Event Handling?
 An event is an action that occurs because of user interaction or browser activity.
@@ -620,4 +623,505 @@ __My Answer :__
 
 __A polished explanation :__
 > When multiple state updates are performed using the current state variable, they access the same state snapshot. However, when we use functional updater functions, React calculates each update using the latest pending state. Therefore, when the next state depends on the previous state, we should prefer functional updates.
+
+---
+
+## Day 5 - Rendering Lists and Keys in React
+Imagine we want to display an employee card for each employee.
+
+One approach would be:
+```javascript
+<EmployeeCard name="Rahul" role="Developer" />
+<EmployeeCard name="Priya" role="Tester" />
+<EmployeeCard name="Amit" role="Designer" />
+<EmployeeCard name="Sneha" role="Developer" />
+<EmployeeCard name="Karan" role="Manager" />
+```
+
+What's the problem?
+- What if we have 100 employees?
+- What if employees are added dynamically?
+- What if employees are removed?
+- What if employee information comes from an API?
+
+Writing individual components for every employee isn't practical.
+
+We need a way to generate components dynamically based on our data.
+
+That's where JavaScript's `map()` comes into the picture.
+
+### Part 2: Understanding map()
+Before React, let's understand something from JavaScript.
+
+Suppose we have an array:
+```javascript
+const employees = ["Rahul", "Priya", "Amit", "Sneha"];
+```
+We want to generate a new array containing a greeting for every employee.
+
+Using `map()`:
+```javasript
+const greetings = employees.map((employee) => {
+    return `Hello ${employee}`;
+});
+
+console.log(greetings);
+```
+Output:
+```
+[
+    "Hello Rahul",
+    "Hello Priya",
+    "Hello Amit",
+    "Hello Sneha"
+]
+```
+What exactly happened?
+
+The `map()` method:
+1. Iterates over every element in the original array.
+2. Executes the callback function for each element.
+3. Collects the returned values.
+4. Returns a new array.
+
+__Important:__ `map()` does not modify the original array.
+
+__One important distinction__
+
+Consider these two methods:
+```javascript
+employees.forEach((employee) => {
+    console.log(employee);
+});
+```
+And:
+```javascript
+const result = employees.map((employee) => {
+    return employee.toUpperCase();
+});
+```
+`forEach()` executes an operation for each element but doesn't return a new array.
+
+`map()` transforms each element and returns a new array.
+
+This distinction becomes important when working with React.
+
+#### Part 3: Rendering arrays in React
+Now let's bring React into the picture.
+
+Consider this component:
+```javascript
+const EmployeeList = () => {
+
+    const employees = ["Rahul", "Priya", "Amit", "Sneha"];
+
+    return (
+        <>
+            {
+                employees.map((employee) => {
+                    return <h3>{employee}</h3>;
+                })
+            }
+        </>
+    );
+};
+
+export default EmployeeList;
+```
+What's happening?
+- `employees.map()` iterates over the employee array.
+- For every employee, it returns an `<h3>` element.
+- React receives an array of React elements.
+- React renders those elements inside the component.
+
+That's it!
+
+__React can render arrays of elements returned from JavaScript expressions.__ 
+However, there's something missing in our implementation.
+
+You might notice a warning in the browser console:
+
+> Each child in a list should have a unique "key" prop.
+
+#### Part 4: Understanding the key prop
+Imagine our employee list initially looks like this:
+```
+Rahul
+Priya
+Amit
+Sneha
+```
+Now suppose we add a new employee at the beginning:
+```
+Karan
+Rahul
+Priya
+Amit
+Sneha
+```
+React needs to identify which elements correspond to which employees when reconciling the previous and updated UI.
+
+This is where the key prop helps.
+
+#### Why does React need it?
+__React uses keys to identify elements across renders.__
+
+__When items are added, removed, or reordered, keys help React match elements between renders and determine what needs updating.__
+
+__Think of a key as an identity assigned to an element in a rendered list.__
+
+Important rules for keys
+1. Keys should be unique among siblings. Example: `key={employee.id}`
+2. Keys should be stable. Example An employee's ID shouldn't change every time the component renders.
+3. Avoid generating random keys during rendering. Example `key={Math.random()}`
+This is a bad approach because React will see different keys on every render.
+
+#### Part 5: Why shouldn't we use array indexes as keys?
+When we add any new element at the 0th index then the index of every elements gets changed. Then is this wrong ?
+```javascript
+employees.map((employee, index) => (
+    <h3 key={index}>{employee.name}</h3>
+))
+```
+Not necessarily.
+
+If the __list is static and never changes its order__ or membership, __indexes can be acceptable.__
+
+#### Questions
+Q1. What's the difference between map() and forEach()? Why is map() particularly useful when rendering lists in React?
+- `map()` and `forEach()` both are arrays methods but the differ in there execution, what i mean is 
+- `map()` perform some operation on every elements of array, collect elements and return a new array. 
+- `forEach()` can perform some operation on every elements but it will never collect elements and not return any. 
+- Neither `map()` nor `forEach()` inherently mutates the original array, but the callback function can mutate its elements.
+```javascript
+const employees = [
+    { id: 101, active: true },
+    { id: 102, active: true }
+];
+
+employees.forEach(employee => {
+    employee.active = false;
+});
+```
+Here, we have modified the original employee objects.
+
+Q2. Why does React need a key prop when rendering lists? What problem does it help solve?  
+
+Ans: key props helps React in identifying the elements when re-rendering the components.
+This becomes particularly important when elements are:
+- Added
+- Removed
+- Reordered
+Keys also help React preserve the correct component state across renders.
+
+---
+
+### Day 6 - Forms and Controlled Inputs in React
+Before React, let's understand how traditional HTML forms work.
+
+Imagine we want to collect the following employee information:
+- Employee Name
+- Email
+- Designation
+- Department
+
+A basic HTML form looks like this:
+```html
+<form>
+    <label>Name:</label>
+    <input type="text" />
+
+    <label>Email:</label>
+    <input type="email" />
+
+    <button type="submit">Submit</button>
+</form>
+```
+When a user enters information, the browser maintains the input values.
+
+But here's an important question:
+
+How does React know what the user has entered inside these input fields?
+
+That's where controlled components come in.
+
+#### Part 2: What are Controlled Components?
+
+Let's understand this with an example.
+
+When user enters some value ( eg: "Dhanjeet") in the input field (`<input type="text" />`). Then the browser maintains this value internally.React doesn't automatically maintain this value in its component state.
+
+Now, what if we want React to know the current input value?
+
+We can connect the input field with React state.
+```javascript
+import { useState } from "react";
+
+const EmployeeForm = () => {
+
+    const [name, setName] = useState("");
+
+    return (
+        <input
+            type="text"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+        />
+    );
+};
+
+export default EmployeeForm;
+```
+1. State initialization `const [name, setName] = useState("");` Initially, the input value is an empty string.
+2. value attribute `value={name}` We tell React that the input's displayed value should come from the name state.
+3. onChange event `onChange={(event) => setName(event.target.value)}`
+
+Whenever the user types something:
+- The `onChange` event gets triggered.
+- We receive the event object.
+- `event.target.value` gives us the current input value.
+- We update our state using `setName()`.
+- React re-renders the component.
+- The updated state becomes the input's value.
+
+Important takeaway
+A controlled input is an input whose value is controlled by React state.
+
+The relationship looks like this:
+```
+       User types something
+                |
+                v
+           onChange
+                |
+                v
+       event.target.value
+                |
+                v
+          setName()
+                |
+                v
+          React State
+                |
+                v
+         Component renders
+                |
+                v
+          Updated input
+
+```
+#### Part 3: Managing Multiple Input Fields
+Now imagine our employee form has five fields.
+
+One approach would be:
+```javascript
+const [name, setName] = useState("");
+const [email, setEmail] = useState("");
+const [role, setRole] = useState("");
+const [department, setDepartment] = useState("");
+const [phone, setPhone] = useState("");
+```
+This works perfectly fine.
+
+But imagine having 15 or 20 fields. Managing individual state variables can become repetitive.
+
+We can use an object instead.
+```javascript
+const [employee, setEmployee] = useState({
+    name: "",
+    email: "",
+    role: "",
+    department: ""
+});
+```
+Now we have one state object containing all our form fields.
+
+But how do we update individual properties without losing the existing values?
+
+Remember our Day 3 discussion about immutable state updates?
+
+We'll use the same concept.
+```javascript
+const handleChange = (event) => {
+
+    const { name, value } = event.target;
+
+    setEmployee(prevEmployee => ({
+        ...prevEmployee,
+        [name]: value
+    }));
+};
+```
+Let's break this down.
+
+Step 1: `const { name, value } = event.target;` We're extracting the name and value properties from the input element.
+
+Step 2: `...prevEmployee` We're copying all existing properties from the previous state. 
+
+Step 3: `[name]: value` This is called a computed property name. It dynamically updates the property whose name matches the input's name attribute.
+
+For example:
+
+If the input has: `name="email"` Then `[name]: value`  Essentially becomes `email: value` 
+
+Reconnect
+```javascript
+const EmployeeForm = () => {
+
+    const [employee, setEmployee] = useState({
+        name: "",
+        email: "",
+        role: ""
+    });
+
+    const handleChange = (event) => {
+
+        const { name, value } = event.target;
+
+        setEmployee(prevEmployee => ({
+            ...prevEmployee,
+            [name]: value
+        }));
+    };
+
+    return (
+        <>
+            <input
+                type="text"
+                name="name"
+                value={employee.name}
+                onChange={handleChange}
+                placeholder="Employee Name"
+            />
+
+            <input
+                type="email"
+                name="email"
+                value={employee.email}
+                onChange={handleChange}
+                placeholder="Email"
+            />
+
+            <input
+                type="text"
+                name="role"
+                value={employee.role}
+                onChange={handleChange}
+                placeholder="Designation"
+            />
+        </>
+    );
+};
+```
+Notice that we're using the same handleChange function for all three inputs.
+
+That's one of the benefits of managing related form fields using an object.
+
+### Part 4: Handling Form Submission
+So far, we've learned how to collect information.
+
+But how do we submit the form?
+
+Consider:
+```javascript
+<form onSubmit={handleSubmit}>
+    {/* Input fields */}
+
+    <button type="submit">Add Employee</button>
+</form>
+```
+Now let's implement the handler
+```javascript
+const handleSubmit = (event) => {
+
+    event.preventDefault();
+
+    console.log(employee);
+};
+```
+#### Why do we need `event.preventDefault()`?
+By default, submitting a traditional HTML form triggers browser behaviour, typically including a page navigation or reload.
+
+But in a React application, we generally want to handle the submission ourselves.
+
+Therefore:
+```javascript
+event.preventDefault();
+```
+
+#### Different Input types
+Let's understand the importance types
+1. Text and Email
+```javascript
+    <input
+    type="text"
+    value={employee.name}
+    onChange={handleChange}
+/>
+```
+2. Select Dropdown, Suppose we want users to select an employee's department.
+```html
+<select
+    name="department"
+    value={employee.department}
+    onChange={handleChange}
+>
+    <option value="">Select Department</option>
+    <option value="IT">IT</option>
+    <option value="HR">HR</option>
+    <option value="Finance">Finance</option>
+</select>
+```
+Notice that we're still using `value` and `onChange`.
+
+The same controlled-component principle applies.
+
+3. Checkbox
+Here's something important.
+
+For checkboxes, we use checked instead of value to control whether the checkbox is selected.
+```javascript
+<input
+    type="checkbox"
+    checked={employee.active}
+    onChange={(event) => {
+        setEmployee(prev => ({
+            ...prev,
+            active: event.target.checked
+        }));
+    }}
+/>
+```
+Why?
+
+Because event.target.checked returns a boolean(`true or false`).
+
+Part 6: Basic Form Validation
+What happens if someone submits an empty employee form?
+
+We shouldn't accept incomplete information.
+
+Let's introduce basic validation.
+```javascript
+const handleSubmit = (event) => {
+
+    event.preventDefault();
+
+    if (!employee.name.trim()) {
+        alert("Employee name is required");
+        return;
+    }
+
+    if (!employee.email.trim()) {
+        alert("Email is required");
+        return;
+    }
+
+    console.log("Employee submitted:", employee);
+};
+```
+Here we're using:
+- `trim()` to remove whitespace.
+- if conditions to validate fields.
+- return to stop execution when validation fails.
 
