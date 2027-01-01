@@ -1,8 +1,9 @@
 import { Card, CardContent, Switch, Typography, Chip, Avatar, FormControlLabel, FormGroup } from "@mui/material";
-import { useState } from "react";
+//import { useState } from "react";
 
-const EmployeeCard = ({ name, email, role, department, active }) => {
+const EmployeeCard = ({ employee }) => {
 
+    const { name, email, role, department, active } = employee;
 
     // const [status, setStatus] = useState(false);
 
