@@ -7,60 +7,102 @@ import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
 
 const EmployeeForm = ({ handleAddEmployee }) => {
 
-    const [employee, setEmployee] = useState({
-        id: "",
+    const initialFormState = {
         name: "",
         email: "",
         role: "",
         department: "",
         active: false
-    });
+    };
+
+    const [employee, setEmployee] = useState(initialFormState);
+    // const [employee, setEmployee] = useState({
+    //     id: "",
+    //     name: "",
+    //     email: "",
+    //     role: "",
+    //     department: "",
+    //     active: false
+    // });
+
+    // const handleChange = (event) => {
+
+    //     const { name, value } = event.target;
+
+    //     setEmployee(prevEmployee => ({
+    //         ...prevEmployee,
+    //         [name]: value
+    //     }));
+    // };
 
     const handleChange = (event) => {
-
-        const { name, value } = event.target;
+        const { name, value, type, checked } = event.target;
 
         setEmployee(prevEmployee => ({
             ...prevEmployee,
-            [name]: value
+            [name]: type === "checkbox" ? checked : value
         }));
     };
 
-    const handleSubmit = (event) => {
+    // const handleSubmit = (event) => {
 
+    //     event.preventDefault();
+
+    //     if (!employee.name.trim()) {
+    //         alert("Employee name is required");
+    //         return;
+    //     }
+
+    //     if (!employee.email.trim()) {
+    //         alert("Email is required");
+    //         return;
+    //     }
+
+    //     //employee.id = crypto.randomUUID();
+
+    //     const newEmployee = {
+    //         ...employee,
+    //         id: crypto.randomUUID()
+    //     };
+
+    //     console.log("Employee submitted:", employee);
+
+    //     // Reset form after successful submission
+    //     setEmployee({
+    //         id: "",
+    //         name: "",
+    //         email: "",
+    //         role: "",
+    //         department: "",
+    //         active: false
+    //     });
+
+    //     // Call the parent function to add the new employee
+    //     handleAddEmployee(newEmployee);
+    // };
+
+    const handleSubmit = (event) => {
         event.preventDefault();
 
-        if (!employee.name.trim()) {
-            alert("Employee name is required");
+        const { name, email, role, department } = employee;
+
+        if (
+            !name.trim() ||
+            !email.trim() ||
+            !role.trim() ||
+            !department.trim()
+        ) {
+            alert("Please fill in all required fields");
             return;
         }
-
-        if (!employee.email.trim()) {
-            alert("Email is required");
-            return;
-        }
-
-        //employee.id = crypto.randomUUID();
 
         const newEmployee = {
             ...employee,
             id: crypto.randomUUID()
         };
 
-        console.log("Employee submitted:", employee);
-
-        // Reset form after successful submission
-        setEmployee({
-            id: "",
-            name: "",
-            email: "",
-            role: "",
-            department: "",
-            active: false
-        });
-
-        // Call the parent function to add the new employee
         handleAddEmployee(newEmployee);
+        setEmployee(initialFormState);
     };
 
     return (
