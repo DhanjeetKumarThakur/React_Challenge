@@ -1394,6 +1394,7 @@ const activeEmployees = employees.filter(
 Would you use `useEffect` to calculate activeEmployees? Why or why not?
 > No, i will not use useEffect for derived calculations from state variables, because useEffect is for interacting with or synchronizing something outside the component rendering process.
 
+[Check the Day 7 Assignment Code](/day7-useEffect-assignment/README.md)
 
 ## Day 7 - Virtual DOM
 ### What is Virtual DOM ?
@@ -1404,4 +1405,28 @@ In simple terms:
 - React's reconciliation process determines what needs to change.
 - React commits the necessary DOM updates.
 
-[Check the Day 7 Assignment Code](/day7-useEffect-assignment/README.md)
+__Virtual DOM__
+
+The Virtual DOM is a lightweight, in-memory representation of the desired UI. React uses element descriptions and internal data structures to determine what changes need to be applied to the actual DOM.
+
+Instead of manually manipulating DOM elements, we describe how the UI should look, and React handles the necessary DOM updates.
+
+This is called __"declarative programming"__.
+
+__Reconciliation__
+
+Reconciliation in React is the process React uses to update the browser's DOM efficiently by comparing a newly generated UI tree with the previous one and applying only the minimum required changes
+
+
+__Important takeaways__
+- Virtual DOM is an in-memory representation of the desired UI.
+- React follows a declarative programming approach.
+- Rendering calculates what the UI should look like.
+- Rendering should be pure.
+- Reconciliation determines what needs to change.
+- The commit phase applies changes to the actual DOM.
+- Re-rendering does not necessarily mean DOM manipulation.
+- Stable keys help React preserve component identity.
+- Unmounting a component discards its local state.
+- Changing a component's key can reset its state.
+- Virtual DOM does not automatically make React faster than every direct DOM implementation.
