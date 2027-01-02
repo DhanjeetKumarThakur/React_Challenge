@@ -1,5 +1,3 @@
-# ETM(Employee Task Management)
-
 
 ## Task 1: Dynamic Employee Directory (Day 5)
 Create an employee directory using this initial data:
@@ -71,3 +69,12 @@ When the user submits a valid form:
 3. Display the newly added employee.
 4. Reset the form after successful submission.
 Hint: Think about how we update arrays immutably using the spread operator.
+
+## Day 7 practical assignment
+Assignment: Employee Dashboard with useEffect
+
+Implement these three requirements:
+1. Document title: Update the browser tab title whenever the employee count changes.
+2. Window resize listener: Track the browser's current window width in state.
+3. Cleanup: Remove the resize event listener when the component unmounts.
+Suggested component structure:
