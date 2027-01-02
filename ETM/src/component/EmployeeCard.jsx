@@ -1,15 +1,9 @@
-import { Card, CardContent, Switch, Typography, Chip, Avatar, FormControlLabel, FormGroup } from "@mui/material";
-//import { useState } from "react";
+import { Card, CardContent, Typography, Chip, Avatar } from "@mui/material";
+
 
 const EmployeeCard = ({ employee }) => {
 
     const { name, email, role, department, active } = employee;
-
-    // const [status, setStatus] = useState(false);
-
-    // const handleChange = () => {
-    //     setStatus(prevStatus => !prevStatus);
-    // }
 
     return (
         <Card sx={{ maxWidth: '400px', maxHeight: '200px', padding: '20px', marginRight: '40px' }}>
@@ -32,10 +26,6 @@ const EmployeeCard = ({ employee }) => {
                     color={active ? "success" : "default"}
                 />
 
-                {/* 
-                <FormGroup>
-                    <FormControlLabel control={<Switch onChange={handleChange} />} label={status ? 'Deactivate' : 'Activate'} />
-                </FormGroup> */}
             </CardContent>
         </Card>
     );

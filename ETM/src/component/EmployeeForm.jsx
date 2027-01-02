@@ -16,24 +16,6 @@ const EmployeeForm = ({ handleAddEmployee }) => {
     };
 
     const [employee, setEmployee] = useState(initialFormState);
-    // const [employee, setEmployee] = useState({
-    //     id: "",
-    //     name: "",
-    //     email: "",
-    //     role: "",
-    //     department: "",
-    //     active: false
-    // });
-
-    // const handleChange = (event) => {
-
-    //     const { name, value } = event.target;
-
-    //     setEmployee(prevEmployee => ({
-    //         ...prevEmployee,
-    //         [name]: value
-    //     }));
-    // };
 
     const handleChange = (event) => {
         const { name, value, type, checked } = event.target;
@@ -44,7 +26,6 @@ const EmployeeForm = ({ handleAddEmployee }) => {
         }));
     };
 
-    // const handleSubmit = (event) => {
 
     //     event.preventDefault();
 
@@ -166,18 +147,7 @@ const EmployeeForm = ({ handleAddEmployee }) => {
                             placeholder="Enter email address"
                             required
                         />
-                        {/* 
-                        <TextField
-                            fullWidth
-                            label="Designation"
-                            name="role"
-                            value={employee.role}
-                            onChange={handleChange}
-                            placeholder="Enter employee designation"
-                        /> */}
 
-
-                        {/* // MUI select options for department and role */}
                         <FormControl fullWidth>
                             <InputLabel id="department-label">Department</InputLabel>
                             <Select
@@ -216,8 +186,6 @@ const EmployeeForm = ({ handleAddEmployee }) => {
                             </Select>
                         </FormControl>
 
-                        {/* //MUI Checkbox with option to set employee as active or inactive */}
-
                         <FormControlLabel
                             control={
                                 <Checkbox
@@ -230,7 +198,6 @@ const EmployeeForm = ({ handleAddEmployee }) => {
                             }
                             label="Active"
                         />
-
 
                         <Button
                             type="submit"
