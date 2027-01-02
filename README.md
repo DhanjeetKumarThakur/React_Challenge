@@ -12,7 +12,9 @@ This repo is to learn react by taking up challenges each day, at the end we will
 - [Day 4 - Question](#quick-question)
 - [Day 5 - Rendering Lists and Keys in React](#day-5---rendering-lists-and-keys-in-react)
 - [Day 6 - Forms and Controlled Inputs in React](#day-6---forms-and-controlled-inputs-in-react)
-
+- [Day 7 - useEffect](#day-7---useeffect-hook)
+- [Day 7 - Questions related useEffect](#useeffect---questions)
+- [Day 7 - Virtual DOM](#day-7---virtual-dom)
 
 ## Day 1 - Learning
 
@@ -1125,3 +1127,281 @@ Here we're using:
 - if conditions to validate fields.
 - return to stop execution when validation fails.
 
+---
+
+## Day 7 - useEffect Hook 
+### 1. What is a side effect?
+First, let's understand something fundamental.
+
+A React component is essentially a JavaScript function.
+```javascript
+function App() {
+  return <h1>Hello React</h1>;
+}
+```
+When React renders this component, it executes the function to figure out what the UI should look like.
+
+Ideally, rendering should be predictable:
+- Same props and state.
+- Same output.
+- No unexpected changes outside the component.
+
+But real applications need to interact with things outside React.
+
+For example 
+- Calling an API
+- Starting a timer
+- Subscribing to WebSocket events
+- Updating document title
+
+__A side effect is an operation that interacts with or synchronizes something outside the component's rendering process.__
+
+Think about your Java backend experience: calling an external service, interacting with a database, or publishing a message are operations beyond simply calculating a return value.
+
+### 2. Why does useEffect exist?
+`useEffect` exists to synchronize a React component with external systems outside of React's control.
+1.  Keeping Rendering "Pure": 
+>> ___In React, a component's main job is to take props and state and return JSX (the UI). React expects this rendering process to be pure—meaning if you call the component with the same inputs, it returns the exact same UI without causing side effects.___
+
+If you put code like an API call, a timer, or a manual DOM update directly inside the main body of your component:
+
+- It runs every single time the component re-renders.
+- It can block the browser from painting the screen, making the app feel sluggish.
+- If that code updates state, it triggers another render, which runs the code again, creating an infinite loop.
+
+#### Cleanup functions
+When does cleanup execute?
+There are two important situations:
+1. Before the effect runs again because its dependencies changed.
+2. When the component unmounts.
+
+Let's understand with a timer example.
+```js
+useEffect(() => {
+  const timer = setInterval(() => {
+    console.log("Timer running");
+  }, 1000);
+
+  return () => {
+    clearInterval(timer);
+  };
+}, []);
+```
+
+#### How do we test a cleanup function?
+You're right: cleanup executes when a component unmounts, or before an effect runs again due to changed dependencies.
+
+But we don't need to wait for the entire application to close to test it.
+
+We can deliberately mount and unmount a component.
+
+For example, create a component called `ResizeTracker`.
+
+```js
+import { useEffect } from "react";
+
+function ResizeTracker() {
+
+  useEffect(() => {
+    console.log("Effect: Component mounted");
+
+    const handleResize = () => {
+      console.log("Window resized");
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      console.log("Cleanup: Component unmounted");
+
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  return <h2>Resize Tracker Active</h2>;
+}
+
+export default ResizeTracker;
+```
+Now in your parent component
+```js
+function App() {
+  const [showTracker, setShowTracker] = useState(true);
+
+  return (
+    <>
+      <button onClick={() => setShowTracker(prev => !prev)}>
+        Toggle Tracker
+      </button>
+
+      {showTracker && <ResizeTracker />}
+    </>
+  );
+}
+```
+Test it yourself
+
+__Expected behaviour__
+1. Initially, `showTracker` is true. Component mounts and effect executes.
+2. Click Toggle Tracker. Component unmounts and cleanup executes.
+3. Click again. Component mounts and effect executes again.
+
+Open browser DevTools → Console to observe the messages.
+
+### 3. Rendering versus effects
+The difference between rendering and effects comes down to calculating the UI versus connecting to outside systems.
+
+Understanding when React runs each phase helps keep your components fast, predictable, and free of infinite loops.
+
+#### Side-by-Side Comparison
+
+|Feature|	Rendering Code	| Effects (`useEffect`) |
+|-------|------------|----------|
+| __Primary Job__ | Calculate what the UI should look like (returns JSX). |Synchronize your component with external systems. |
+|__When It Runs__ | During the render phase, before the screen updates. | After React updates the DOM and paints the screen. |
+| __Rules & Behavior__ | Must be pure (no side effects, same inputs = same JSX). | Allowed to have side effects (API calls, timers, DOM edits). |
+| __Performance__ | Runs every time props or state change; must be fast. | Only runs when values in its dependency array change. | 
+
+
+__1. Rendering: Calculating the UI__
+
+Rendering is the top-level code inside your component function. It takes your current props and state, transforms them, and returns JSX.
+Because React may call your component multiple times to prepare the screen, rendering code must stay inside React's world:
+- __Do:__ Filter lists, format strings, calculate totals, and return JSX.
+- __Don't:__ Change global variables, make network requests, or trigger state setters directly in the component body.
+
+__2. Effects: Stepping Outside React__
+
+Effects run at the very end of the rendering process, after the user can already see the updated screen. This ensures slow external tasks don't freeze the UI.
+- __Do:__ Fetch data from an API, set up setInterval, attach window event listeners, or play/pause a `<video>` element.
+- __Don't:__ Use an effect just to update state based on other props or state (do that during rendering instead).
+
+
+__How They Work Together in One Component__
+```js
+function SearchResults({ items, searchTerm }) {
+  // 1. RENDERING: Pure calculation using existing props.
+  // Runs immediately during render. No useEffect needed!
+  const filteredItems = items.filter(item => 
+    item.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // 2. EFFECT: Synchronizing with an external system (the browser tab title).
+  // Runs AFTER the list above has been drawn on the screen.
+  useEffect(() => {
+    document.title = `Found ${filteredItems.length} results`;
+  }, [filteredItems.length]);
+
+  return (
+    <ul>
+      {filteredItems.map(item => <li key={item.id}>{item.name}</li>)}
+    </ul>
+  );
+}
+```
+
+
+### 4. Understanding the dependency array
+The dependency array determines when React should re-run an effect.
+
+There are three important cases.
+
+__Case 1: No dependency array (Runs After Every Render)__
+
+Leaving out the second argument tells React the effect depends on everything in the component.
+```js
+useEffect(() => {
+  console.log('Ran after initial render and every re-render');
+});
+```
+- It runs after mount and after every state or prop update, even unrelated ones.
+- Use this rarely—if the effect calls a state setter unconditionally, it triggers an infinite render loop.
+
+__Case 2: Empty dependency array`[]` (Runs Once on Mount)__
+
+Effect runs after initial Mount.
+
+```js
+useEffect(() => {
+  const onResize = () => console.log(window.innerWidth);
+  window.addEventListener('resize', onResize);
+
+  return () => window.removeEventListener('resize', onResize);
+}, []);
+```
+- React runs the setup once after the component appears on screen and runs the cleanup when the component leaves the screen.
+
+__Case 3: Dependencies provided`[dep1, dep2]`  (Runs When Dependencies Change)__
+
+```js
+useEffect(() => {
+  console.log("Employee count changed");
+}, [count]);
+```
+Runs:
+- After the initial mount.
+- Again whenever count changes.
+
+React compares dependencies using `Object.is`.
+|Quick reference| ''| 
+|-----|----|
+|__Dependency__	| __When effect runs__|
+|Omitted	| After every commit |
+|[]	|After initial mount|
+|[count] |	Mount + when count changes|
+|[count, name]	| Mount + when either changes|
+
+One thing to remember: an effect doesn't run during rendering. It runs after React commits the rendered result.
+
+
+
+Note: `In development with React Strict Mode enabled, React intentionally runs setup, cleanup, and setup again on mount to verify your cleanup resets everything cleanly.`
+
+#### useEffect - Questions
+Q1. Suppose we have:
+```js
+useEffect(() => {
+  console.log(count);
+}, []);
+```
+The component initially renders with `count = 0`. Later, the user clicks a button and `count` becomes `1.`
+
+Will the effect execute again? Why?
+> Ans1: No, the effect with only execute 1 time while mounting the component. If we want to execute the effect after every update of count then we need to add the count state variable in dependency array.
+
+Q2. Suppose an effect has [count] as its dependency and returns a cleanup function. When count changes from 1 to 2, what is the execution order?
+
+Ans: When count updated from 1 to 2 the execution flow
+
+```
+count changes: 1 → 2
+       ↓
+Component re-renders
+       ↓
+React commits updated UI
+       ↓
+Previous cleanup executes
+       ↓
+New effect executes with count = 2
+```
+
+Q3. We have this requirement:
+```js
+const activeEmployees = employees.filter(
+  employee => employee.active
+);
+```
+Would you use `useEffect` to calculate activeEmployees? Why or why not?
+> No, i will not use useEffect for derived calculations from state variables, because useEffect is for interacting with or synchronizing something outside the component rendering process.
+
+
+## Day 7 - Virtual DOM
+### What is Virtual DOM ?
+In simple terms:
+- The real DOM represents the actual HTML elements in the browser.
+- The Virtual DOM is a lightweight, in-memory representation of the UI that React uses.
+- When state changes, React calculates what the updated UI should look like.
+- React's reconciliation process determines what needs to change.
+- React commits the necessary DOM updates.
+
+[Check the Day 7 Assignment Code](/day7-useEffect-assignment/README.md)
